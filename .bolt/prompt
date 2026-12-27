@@ -1,0 +1,61 @@
+# Table Tennis Scorer: project knowledge
+
+These rules apply to every change. If a request conflicts with them, say so before building.
+
+## Product
+Mobile web app to score table tennis courtside: single matches, team matches, round robins.
+Installable PWA, fully offline. React, TypeScript, Tailwind. No login, no server, no analytics.
+All data stays on the device (IndexedDB behind a repository layer).
+Follows system light/dark. Works at 360 px wide, portrait and landscape.
+
+## Architecture
+- Scoring logic is pure, unit-tested functions, separate from the UI.
+- A match stores settings, a point-by-point log, doubles server choices per game and any
+  forfeit. Score, server, ends and winner are always derived, never stored.
+- No CDN dependencies. In-app dialogs only, never alert/confirm/prompt. Save after every change.
+
+## Scoring rules
+- Game to 11, win by 2, no cap. Match best of 3, 5 or 7 (single match default 5).
+- Service changes every 2 points; after 20 points in a game, every point.
+- Singles: first server alternates each game.
+- Doubles: at each service change the receiver becomes server and the old server's partner
+  becomes receiver.
+- Doubles game 2 onwards (ITTF 2.13): the pair that received first now serves and chooses
+  its first server; the first receiver is whoever served to that player in the preceding game.
+  Ask at 0-0; default to the previous game's first receiver.
+- Change ends after every game. Deciding game: change ends when a side first reaches 5;
+  in doubles also switch the receiver.
+- Undo removes one point at a time, across game boundaries.
+- After the first point, lock everything except names and the doubles server choice for a new game.
+- Forfeit gives the other side the games needed to win.
+
+## Team matches (home v away)
+- 2 players: Doubles, 1v1, 2v2, 1v2, 2v1. Defaults: singles 7, doubles 7.
+- 3 players: 1v1, 2v2, 3v3, Doubles, 2v1, 1v3, 3v2, Doubles, 2v3, 3v1, 1v2.
+  Defaults: singles 5, doubles 3. Doubles pairs selectable until that match starts
+  (defaults 1+2, then 3+1).
+- Home serves first in odd fixtures, away in even, changeable before the first point.
+- Team score counts matches won. All fixtures playable in any order; no stop at a majority.
+
+## Round robin
+- 3 to 6 players, singles, best of 3/5/7 (default 5).
+- Points win/loss/forfeit: 2/1/0 or 1/0/0. A forfeit counts as 11-0 games.
+- Fixtures (rounds separated by |):
+  3: 2-3 | 1-2 | 3-1
+  4: 1-4,2-3 | 4-3,1-2 | 2-4,3-1
+  5: 2-5,3-4 | 5-3,1-2 | 3-1,4-5 | 1-4,2-3 | 4-2,5-1
+  6: 1-6,2-5,3-4 | 6-4,5-3,1-2 | 2-6,3-1,4-5 | 6-5,1-4,2-3 | 3-6,4-2,5-1
+- Ties: among tied players only, match points, then games ratio, then points ratio,
+  reapplied to any smaller tied group. If still level, show Tied with manual Break tie.
+
+## Data safety
+- Never lose or silently overwrite a match. Deletes need confirmation.
+- Delete all removes matches, team matches and round robins.
+- Restore and receive must compare point logs and ask before replacing anything.
+
+## Out of scope unless asked
+Timeouts, expedite system, penalty cards, accounts, cloud sync.
+
+## Working style
+Do only what the prompt asks. Keep existing behaviour and tests passing. Add tests for any
+rule change.
