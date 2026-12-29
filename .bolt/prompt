@@ -3,7 +3,7 @@
 These rules apply to every change. If a request conflicts with them, say so before building.
 
 ## Product
-Mobile web app to score table tennis courtside: single matches, team matches, round robins.
+Phone and tablet web app to score table tennis courtside: single matches, team matches, round robins.
 Installable PWA, fully offline. React, TypeScript, Tailwind. No login, no server, no analytics.
 All data stays on the device (IndexedDB behind a repository layer).
 Follows system light/dark. Works at 360 px wide, portrait and landscape.
