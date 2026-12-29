@@ -48,6 +48,10 @@ Follows system light/dark. Works at 360 px wide, portrait and landscape.
 - Ties: among tied players only, match points, then games ratio, then points ratio,
   reapplied to any smaller tied group. If still level, show Tied with manual Break tie.
 
+## Score sheet file name
+Season_League_Grade_Round No_Date_Table No_Home Team_vs_Away Team.pdf
+Date as dd-mm-yyyy. Skip blank parts.
+
 ## Data safety
 - Never lose or silently overwrite a match. Deletes need confirmation.
 - Delete all removes matches, team matches and round robins.
