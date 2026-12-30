@@ -6,6 +6,7 @@ import type {
   Side,
 } from "./types";
 import { gamesToWinMatch } from "./types";
+import { sideName } from "../lib/display";
 
 /** Points needed to win a game (11, win by 2, no cap). */
 export const POINTS_PER_GAME = 11;
@@ -34,6 +35,8 @@ export interface MatchState {
   receiverIndex?: 0 | 1;
   /** True when ends have swapped due to the deciding-game 5-point rule. */
   endsSwapped: boolean;
+  /** Completed games so far; ends change after each, so tiles flip per swap. */
+  gamesCompleted: number;
   /** Set once the match has a winner. */
   matchWinner?: Side;
   /** True when the match was decided by forfeit rather than points. */
@@ -130,6 +133,7 @@ export function deriveMatchState(match: Match): MatchState {
     currentGame: emptyGameState(0),
     server: settings.firstServer,
     endsSwapped: false,
+    gamesCompleted: 0,
     byForfeit: false,
   };
 
@@ -167,6 +171,7 @@ export function deriveMatchState(match: Match): MatchState {
       if (gamesWon[gameWinner] >= needed || gameNumber >= bestOf) {
         state.games.push(emptyGameState(gameNumber));
         state.gameScore = gamesWon;
+        state.gamesCompleted = gamesWon[0] + gamesWon[1];
         state.currentGame = state.games[state.games.length - 1];
         state.server = serverSide;
         if (settings.mode === "doubles") {
@@ -181,6 +186,7 @@ export function deriveMatchState(match: Match): MatchState {
 
   state.games.push({ gameNumber, points: [...points] as [number, number] });
   state.gameScore = gamesWon;
+  state.gamesCompleted = gamesWon[0] + gamesWon[1];
   state.currentGame = state.games[state.games.length - 1];
 
   // Server for the next point of the current game.
@@ -228,4 +234,44 @@ export function undoLastPoint(match: Match): Match {
 /** Record that a side won a point. */
 export function addPoint(match: Match, winner: Side): Match {
   return { ...match, log: [...match.log, winner] };
+}
+
+/** Clear scores and per-game server choices; keeps names and settings. */
+export function clearMatch(match: Match): Match {
+  return { ...match, log: [], doublesChoices: {} };
+}
+
+/**
+ * Notices raised by the most recent point: change of server, change of ends,
+ * game won, deciding game, match won. Empty when nothing notable happened.
+ */
+export function pointEvents(match: Match): string[] {
+  const { settings } = match;
+  if (settings.forfeitSide != null) {
+    return [`${sideName(settings, (1 - settings.forfeitSide) as Side)} wins`];
+  }
+  if (match.log.length === 0) return [];
+
+  const prev = deriveMatchState({ ...match, log: match.log.slice(0, -1) });
+  const curr = deriveMatchState(match);
+  const lastWinner = match.log[match.log.length - 1];
+  const gameJustWon =
+    curr.gameScore[0] + curr.gameScore[1] > prev.gameScore[0] + prev.gameScore[1];
+
+  if (gameJustWon) {
+    const events = [`Game to ${sideName(settings, lastWinner)}`];
+    if (curr.matchWinner !== undefined) {
+      events.push(`${sideName(settings, curr.matchWinner)} wins`);
+      return events;
+    }
+    events.push("Change ends");
+    if (isDecidingGame(curr.currentGame.gameNumber, settings.bestOf)) {
+      events.push("Deciding game");
+    }
+    return events;
+  }
+
+  if (curr.server !== prev.server) return ["Change of server"];
+  if (curr.endsSwapped && !prev.endsSwapped) return ["Change ends"];
+  return [];
 }

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import App from "./App";
 import Home from "./screens/Home";
-import NewMatch from "./screens/NewMatch";
+import Setup from "./screens/Setup";
 import LiveMatch from "./screens/LiveMatch";
 import "./index.css";
 
@@ -13,7 +13,7 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route path="/" element={<App />}>
           <Route index element={<Home />} />
-          <Route path="new" element={<NewMatch />} />
+          <Route path="new" element={<Setup />} />
           <Route path="match/:id" element={<LiveMatch />} />
         </Route>
       </Routes>

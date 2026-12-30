@@ -11,7 +11,10 @@ import { createMatch, type Match, type MatchSettings } from "./types";
 function singlesSettings(overrides: Partial<MatchSettings> = {}): MatchSettings {
   return {
     mode: "singles",
-    names: ["Alice", "Bea"],
+    players: [
+      ["Player A", "Partner A"],
+      ["Player B", "Partner B"],
+    ],
     bestOf: 5,
     firstServer: 0,
     ...overrides,
@@ -21,7 +24,6 @@ function singlesSettings(overrides: Partial<MatchSettings> = {}): MatchSettings 
 function doublesSettings(overrides: Partial<MatchSettings> = {}): MatchSettings {
   return {
     mode: "doubles",
-    names: ["Pair A", "Pair B"],
     players: [
       ["A1", "A2"],
       ["B1", "B2"],

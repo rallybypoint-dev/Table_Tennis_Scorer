@@ -5,7 +5,7 @@
  * always derived from the point log by the scoring engine, never stored.
  */
 
-export type Side = 0 | 1; // 0 = side A (e.g. home/left), 1 = side B
+export type Side = 0 | 1; // 0 = side A (left/top tile), 1 = side B
 
 export type MatchMode = "singles" | "doubles";
 
@@ -13,19 +13,14 @@ export type BestOf = 3 | 5 | 7;
 
 export interface MatchSettings {
   mode: MatchMode;
-  /** [side A, side B] names for singles; pair names for doubles. */
-  names: [string, string];
-  /** Doubles only: individual player names, 2 per side. */
-  players?: [
-    [string, string],
-    [string, string],
-  ];
+  /** Individual player names, 2 per side. Defaults Player A, Partner A, Player B, Partner B. */
+  players: [[string, string], [string, string]];
   bestOf: BestOf;
   /** Which side serves first in game 1. */
   firstServer: Side;
-  /** Doubles only: index (0 or 1) of the player on the first-serving side who serves first in game 1. */
+  /** Doubles only: index (0/1) of the player on the first-serving side who serves first in game 1. */
   firstServerIndex?: 0 | 1;
-  /** Doubles only: index (0 or 1) of the player on the receiving side who receives first in game 1. */
+  /** Doubles only: index (0/1) of the player on the receiving side who receives first in game 1. */
   firstReceiverIndex?: 0 | 1;
   /** If set, this side forfeited; the other side wins the match. */
   forfeitSide?: Side | null;
@@ -58,6 +53,12 @@ export interface Match {
 export function gamesToWinMatch(bestOf: BestOf): number {
   return Math.floor(bestOf / 2) + 1;
 }
+
+/** Default player names: Player A, Partner A, Player B, Partner B. */
+export const DEFAULT_PLAYERS: [[string, string], [string, string]] = [
+  ["Player A", "Partner A"],
+  ["Player B", "Partner B"],
+];
 
 export function createMatch(settings: MatchSettings): Match {
   return {
